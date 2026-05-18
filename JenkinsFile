@@ -1,49 +1,43 @@
 pipeline {
-    agent any   // Use any available Jenkins agent
+    agent any
+
+    tools {
+        jdk 'JDK'
+        gradle 'gradle'
+    }
 
     stages {
-        stage('Checkout') {
-            steps {
-                git branch: 'main',
-                    url: 'https://github.com/sahasra1709/tttt.git'
-            }
-        }
 
         stage('Build') {
             steps {
-                // Clear invalid JAVA_HOME set on the Jenkins machine
-                bat '''
-                set JAVA_HOME=
-                gradlew.bat clean build
-                '''
+                bat 'gradle build'
             }
         }
 
         stage('Test') {
             steps {
-                bat '''
-                set JAVA_HOME=
-                gradlew.bat test
-                '''
+                bat 'gradle test'
             }
         }
 
-        stage('Run Application') {
+        stage('Package') {
             steps {
-                bat '''
-                set JAVA_HOME=
-                java -jar app\\build\\libs\\app.jar
-                '''
+                bat 'gradle assemble'
+            }
+        }
+        stage('Run') {
+            steps {
+                bat 'gradle run'
             }
         }
     }
 
     post {
         success {
-            echo 'Build, test, and run completed successfully!'
+            echo 'Build Successful'
         }
         failure {
-            echo 'Build failed!'
+            echo 'Build Failed'
         }
     }
 }
