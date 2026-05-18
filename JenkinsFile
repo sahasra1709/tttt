@@ -1,10 +1,6 @@
 pipeline {
     agent any   // Use any available Jenkins agent
 
-    tools {
-        gradle 'Gradle'   // Name must match the Gradle tool configured in Jenkins
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -15,13 +11,14 @@ pipeline {
 
         stage('Build') {
             steps {
-                bat 'gradle clean build'
+                // Use Gradle Wrapper from the project instead of Jenkins Gradle tool
+                bat 'gradlew.bat clean build'
             }
         }
 
         stage('Test') {
             steps {
-                bat 'gradle test'
+                bat 'gradlew.bat test'
             }
         }
 
