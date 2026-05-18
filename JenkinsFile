@@ -1,6 +1,15 @@
 pipeline {
     agent any   // Use any available Jenkins agent
 
+    tools {
+        jdk 'JDK'   // Name must match the JDK configured in Jenkins (Manage Jenkins -> Tools)
+    }
+
+    environment {
+        JAVA_HOME = tool 'JDK'
+        PATH = "${env.JAVA_HOME}\\bin;${env.PATH}"
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -11,7 +20,6 @@ pipeline {
 
         stage('Build') {
             steps {
-                // Use Gradle Wrapper from the project instead of Jenkins Gradle tool
                 bat 'gradlew.bat clean build'
             }
         }
