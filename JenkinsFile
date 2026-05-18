@@ -1,15 +1,6 @@
 pipeline {
     agent any   // Use any available Jenkins agent
 
-    tools {
-        jdk 'JDK'   // Name must match the JDK configured in Jenkins (Manage Jenkins -> Tools)
-    }
-
-    environment {
-        JAVA_HOME = tool 'JDK'
-        PATH = "${env.JAVA_HOME}\\bin;${env.PATH}"
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -20,26 +11,36 @@ pipeline {
 
         stage('Build') {
             steps {
-                bat 'gradlew.bat clean build'
+                // Clear invalid JAVA_HOME set on the Jenkins machine
+                bat '''
+                set JAVA_HOME=
+                gradlew.bat clean build
+                '''
             }
         }
 
         stage('Test') {
             steps {
-                bat 'gradlew.bat test'
+                bat '''
+                set JAVA_HOME=
+                gradlew.bat test
+                '''
             }
         }
 
         stage('Run Application') {
             steps {
-                bat 'java -jar app\\build\\libs\\app.jar'
+                bat '''
+                set JAVA_HOME=
+                java -jar app\\build\\libs\\app.jar
+                '''
             }
         }
     }
 
     post {
         success {
-            echo 'Build and deployment successful!'
+            echo 'Build, test, and run completed successfully!'
         }
         failure {
             echo 'Build failed!'
